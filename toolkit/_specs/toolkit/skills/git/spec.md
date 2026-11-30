@@ -34,6 +34,7 @@ bundled `git-codex`는 message file lifecycle과 commit 결과 판정만 기계�
 - exact branch와 start point를 확인한 뒤 `git switch -C`로 branch를 생성하거나 기존 branch ref를 재설정하고 전환하는 작업
 - 기존 commit을 current branch 또는 명시된 remote branch로 push하는 작업
 - local source와 remote destination이 다른 refspec push 작업
+- 임시 로컬 `wip`의 commit을 승인된 이름의 원격 branch로 push하는 작업
 - `codex/`, `jira/prja-000` 같은 prefix가 repository 또는 사용자 규칙의 적용 조건인 작업
 - commit 또는 push가 실패·중단된 뒤 현재 상태를 확인하고 안전하게 재개하는 작업
 - installed `git codex` command로 message file을 생성·검증하고 task-scoped commit을 수행하는 작업
@@ -57,8 +58,8 @@ bundled `git-codex`는 message file lifecycle과 commit 결과 판정만 기계�
 7. `alias.codex` maintenance workflow는 사용자 요청에서만 선택합니다. CLI command의 성공·실패 출력이 install·uninstall·doctor 결과를 소유하며, 정상 결과 뒤에 alias·binary·version을 다시 조회하지 않습니다.
 8. create·validate·commit·push failure는 observed cause를 보존해 recovery workflow로 분리합니다.
 9. 일반 branch 생성은 `git switch -c`를 사용합니다. `git switch -C`는 사용자가 force-create를 명시했거나 repository workflow가 같은 동작을 소유할 때만 사용하며, exact branch, start point, 기존 branch ref, working tree, 다른 worktree 사용 여부를 먼저 확인합니다. `-C` 권한을 `--force`, `--discard-changes`, branch 삭제 권한으로 확장하지 않습니다.
-10. push는 사용자가 요청한 current-branch 형식 또는 `<local>:<remote>` exact refspec을 바로 실행합니다. 두 형식을 같은 의미로 취급하거나 일반 push 요청에서 refspec을 추론하지 않습니다.
-11. `git push origin wip:main`은 local `wip`을 remote `main`으로 보내는 explicit refspec입니다. 사용자가 이 형식을 지정했고 repository 규칙이 허용할 때만 실행합니다.
+10. push는 승인된 current-branch 형식 또는 `<local>:<remote>` exact refspec을 바로 실행합니다. 일반 push 요청에서 출발 ref와 목적지 매핑을 임의로 선택하지 않습니다.
+11. `wip`은 임시 로컬 branch 이름입니다. 원격 branch `wip`에는 push하지 않습니다. 로컬 `wip`의 commit을 발행할 때는 사용자 요청 또는 적용되는 repository 규칙에서 승인된 `wip` 이외의 원격 목적지를 확인하고 명시적 refspec을 사용합니다. 목적지가 정해지지 않았으면 push 전에 확인합니다. `git push origin wip:main`은 `main`이 지정되고 발행이 허용될 때 실행할 수 있습니다.
 12. mutation 결과는 종료 상태와 출력으로 판단하고 commit, branch, push 결과를 구분해 보고합니다. 예상한 대상과 성공·실패가 명확하면 같은 결과를 확인하는 추가 조회를 생략합니다. 호출 대상 오류, 불완전·상충 출력, 중단·결과 불명확에는 필요한 상태만 조회합니다.
 13. prefix 조건이나 실패·중단 상태가 정상 치트시트만으로 해결되지 않으면 해당 runtime reference를 읽고, 현재 상태를 관찰하기 전에 mutation을 재시도하거나 자동 rollback하지 않습니다.
 14. runtime `SKILL.md`는 명령, 선택 조건, 다음 행동을 우선하고, 일반 능력 설명·반복된 이유·조건부 세부 계약은 reference에 둡니다.
@@ -66,11 +67,11 @@ bundled `git-codex`는 message file lifecycle과 commit 결과 판정만 기계�
 
 ## Workflow 선택 및 조합
 
-- `commit`: scope 확인 > stage > staged 검증 > heredoc create·자동 validation > commit
+- `commit`: scope 확인 > stage > staged 검증 > 한 셸 실행에서 heredoc create·자동 validation > 반환된 ID로 commit
 - `alias maintenance`: 명시 요청 > reference의 install·uninstall·doctor
 - `error`: 상태 관찰 > recovery 판단
 - `branch > commit`: start point 확인 > branch 생성·전환 > commit
-- `push`: 사용자 지정 current-branch 형식 또는 exact refspec 실행 > 결과 해석 > 결과 불명확·호출 오류에 필요한 확인
+- `push`: 승인된 current-branch 형식 또는 exact refspec 실행 > 결과 해석 > 결과 불명확·호출 오류에 필요한 확인. 로컬 `wip`은 승인된 원격 이름을 명시합니다.
 - `branch > commit > push`: 각 단계의 독립 권한과 검증을 보존한 채 연결
 - 단계 실패 시 이미 성공한 앞 단계와 실패한 현재 단계를 분리해 보고하고, 성공한 mutation을 자동으로 되돌리지 않습니다.
 
@@ -106,6 +107,7 @@ bundled `git-codex`는 message file lifecycle과 commit 결과 판정만 기계�
 
 - `git-codex`는 Git external command로 `git codex install [--force]`, `uninstall [--force]`, `doctor`, `--version`, `message create [--stdin]`, `message validate <message>`, `commit <message>`를 제공합니다. version은 Toolkit manifest와 일치해야 합니다.
 - 우선 경로는 `git codex message create --stdin <<'EOF'`입니다. quoted delimiter는 shell expansion을 막습니다. 프로그램은 EOF까지 입력을 저장하고 자동 validation을 통과한 경우에만 stdout에 짧은 `MSG-…` 식별자 하나를 출력합니다. create는 commit을 실행하지 않습니다.
+- 일반 흐름은 같은 셸 실행에서 create 성공 시 반환된 ID를 출력하고 `git codex commit`에 전달합니다. create 실패 시 commit을 호출하지 않습니다. commit의 종료 상태를 유지하고, 초안이 남으면 출력한 ID로 복구합니다.
 - 파일은 `git rev-parse --absolute-git-dir`로 구한 현재 repository·worktree의 canonical Git 메타데이터 디렉터리에 `MSG-…`, mode `0600`으로 원자 생성합니다. 해당 directory는 현재 사용자 소유이며 group·other 쓰기 권한이 없어야 합니다. 일반 repository에서는 `.git/MSG-…`이며 하위 디렉터리, `.git` gitfile, linked worktree, 별도 Git directory, bare repository도 Git의 경로 해석을 따릅니다. 안전한 Git directory를 찾지 못하면 파일을 만들지 않고 실패합니다.
 - `validate`·`commit`은 `MSG-…` 식별자를 같은 repository·worktree의 Git directory에 상대적으로 해석합니다. 현재 Git directory 안의 `MSG-…` 실제 상대·절대 파일 경로도 허용합니다. 그 밖의 파일은 거부합니다.
 - 인자 없는 `message create`는 빈 파일 할당을 유지합니다. 이 보조 경로에서는 write 전 device·inode를 기록하고 파일 작성·readback·명시적 validation을 수행합니다. stdin 경로는 성공 결과가 저장·기계 검증을 보증하므로 동일한 readback·validation을 반복하지 않습니다. 파일을 이후 수정했다면 다시 검증합니다.
@@ -155,6 +157,7 @@ bundled `git-codex`는 message file lifecycle과 commit 결과 판정만 기계�
 - exact branch name을 사용자가 제공하면 대소문자와 separator를 보존합니다.
 - ticket key나 branch suffix를 파생해야 하는데 source가 없거나 여러 후보가 있으면 임의 생성하지 않습니다.
 - repository 규칙과 refspec 예시가 충돌하면 repository 규칙을 따릅니다.
+- 로컬 `wip`의 이름을 유지하며 `wip:<다른 이름>` 또는 그에 해당하는 명시적 refspec으로 발행합니다. 일반 push 요청에 목적지가 주어지지 않았으면 이름을 임의로 선택하거나 로컬 branch를 바꾸지 않습니다.
 
 ## 실패와 재개 판단
 
@@ -175,12 +178,13 @@ bundled `git-codex`는 message file lifecycle과 commit 결과 판정만 기계�
 - supporting check의 passed·failed·skipped·unavailable 상태와 residual risk를 정확히 구분했는가?
 - commit message에 literal escape, delimiter text, 불필요한 blank line이 없고 skip·residual risk가 숨겨지지 않았는가?
 - alias maintenance가 명시적으로 요청됐고 reference의 expected value·preservation rules를 따랐는가?
-- 일반 workflow에서 `message create`를 직접 실행했고 failure 원인을 구분했는가?
+- 일반 workflow에서 create 성공 때만 같은 셸 실행에서 commit했고 failure 원인과 남은 ID를 확인할 수 있는가?
 - staged scope가 하나의 related change unit인가?
 - CLI가 명확히 성공한 결과를 불필요하게 재조회하지 않았는가?
 - branch exact name과 start point가 확인됐는가?
 - `git switch -C`를 사용한다면 기존 branch ref와 다른 worktree 사용 여부를 확인하고 ref 재설정 권한을 명시적으로 확보했는가?
 - push가 사용자 지정 current-branch 형식 또는 exact refspec으로 실행됐고, 실패·불확실할 때만 필요한 상태를 확인했는가?
+- `wip`에서 발행할 때 승인된 원격 목적지를 명시했고 그 이름이 `wip`이 아닌가?
 - alias가 stage, commit, push를 묶어 요청 범위를 넓히는가?
 - 실패 뒤 현재 상태를 재확인하고 부분 성공을 보존했는가?
 - 종료 상태·출력으로 확정 가능한 결과와 추가 상태 조회가 필요한 결과를 구분했는가?

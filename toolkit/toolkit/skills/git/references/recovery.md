@@ -10,7 +10,7 @@ If a force-create may have completed, determine whether it created, reset, or sw
 
 ## Commit
 
-Check whether `HEAD` changed, then inspect staged and unstaged scope. Preserve a retained `MSG-…` file after a definitive failure or unknown outcome. Read [message-lifecycle.md](message-lifecycle.md) for file identity, cleanup, and result codes.
+If creation failed, report its result and stop the commit sequence. If the commit result is unknown, check `HEAD` and the stored message before deciding what completed. Before a retry, refresh the staged and unstaged scope when it may have changed. Preserve a retained `MSG-…` file and use [message lifecycle](message-lifecycle.md) to interpret the result code and decide how to recover.
 
 A successful commit with cleanup failure needs cleanup, not another commit.
 

@@ -5,61 +5,65 @@ description: Run task-scoped Git commit, alias.codex maintenance, branch, force-
 
 # Git Workflow
 
-Read repository instructions first; they take precedence over this skill. Commit, branch, and push can each run alone or chain into one workflow: run only the steps the request needs, in order. Authority for one step does not extend to the next.
+Apply the current user and repository instructions before changing Git state. Run the requested branch, commit, and push steps in order. Each step needs its own authorization.
 
 ## Commit
 
-Inspect and stage one task-owned change unit:
+Inspect the working tree and index. Stage one related unit of work by path, then verify the final status and staged diff.
 
 ```sh
 git status --short --branch
 git diff
 git diff --staged
 git add -- <path>...
+git status --short
 git diff --staged
 ```
 
-Keep unrelated changes unstaged. Stop when the staged diff is unavailable or outside scope. Run the narrowest needed check: docs readback, formatting, or whitespace; code lint, typecheck, test, or build. Report failed, unavailable, or skipped checks and residual risk.
+Commit only when the staged scope matches the request. Preserve unrelated changes. Run the narrowest additional check the change needs. If a check fails, fix it or report what blocks the commit. Skip a check only with user approval or when it is disproportionate to the change. Explain unavailable or skipped checks and proceed only when the remaining risk permits. Recheck status and staged scope if intervening work may have changed them.
 
-Follow repository message rules. Otherwise use a specific supported type, a subject below 120 characters, and a bullet body. Do not include literal `\n`, shell syntax, delimiters, or unnecessary blank lines.
+Follow the applicable commit-message rules. Use a subject under 120 characters or the repository's stricter limit. By default, choose the most specific of `feat`, `fix`, `refactor`, `docs`, `test`, `perf`, `style`, `build`, `ci`, or `chore`. Write `type: detailed subject` and a bullet body describing the change and checks. Omit literal `\n`, shell syntax, delimiter text, and unnecessary blank lines.
 
-Create the message after staged verification:
+Once verified, create the message and commit in one shell execution.
 
 ```sh
-git codex message create --stdin <<'EOF'
+message_id=$(git codex message create --stdin <<'EOF'
 fix: describe the staged change
 
 - Describe the change and verification evidence.
 EOF
-git codex commit <returned-MSG-ID>
+) &&
+  printf 'message_id=%s\n' "$message_id" &&
+  git codex commit "$message_id"
 ```
 
-`message create` validates stdin input and prints an ID only on success. Do not repeat validation unless the message changes or the result is unclear. If it is unavailable, report that installation is needed and ask for install authority or a manual workflow. Read [references/message-lifecycle.md](references/message-lifecycle.md) for manual allocation, retained files, metadata paths, or commit result codes.
+Creation validates the message and must succeed before commit. Keep the printed ID for recovery if the draft remains. If `git codex` is unavailable, report it and ask for installation authority or a manual workflow. Read [message lifecycle](references/message-lifecycle.md) for manual edits, retained drafts, and exit codes.
 
-## Alias codex
+## Branch
 
-For an explicit install, uninstall, or doctor request, read [references/alias-codex.md](references/alias-codex.md). Use the command output as the result; do not add a normal post-command query.
-
-## Branch and push
+Use the requested branch name and start point.
 
 ```sh
 git switch -c <branch> <start-point>
 git switch <branch>
 ```
 
-Use `git switch -C <branch> <start-point>` only with explicit force-create authority. First confirm the branch, start point, existing target ref, working tree, and other worktree use. It does not permit discarding changes, deleting branches, or force-pushing.
+Use `git switch -C <branch> <start-point>` only with explicit force-create authority. Check the branch, start point, existing target ref, working tree, and other worktrees first. Preserve uncommitted changes and other refs. Read [branch conventions](references/branch-conventions.md) for naming rules, collisions, or a force-create.
 
-Run the requested push form directly:
+## Push
+
+Use the authorized push form. Use `-u` to set upstream when requested and an explicit refspec when source and destination differ. Ask before choosing a refspec that the request or repository rules leave unresolved.
 
 ```sh
 git push -u <remote> <branch>
 git push <remote> <local-source>:<remote-destination>
 ```
 
-Do not infer a refspec from a general push request. `git push origin wip:main` sends local `wip` to remote `main`. Do not pre-read remote, upstream, or ref mapping. Use clear command output as the result.
+Keep `wip` as a temporary local branch name. Publish its commits only to an approved remote branch with a different name, using an explicit refspec such as `git push origin wip:refs/heads/feature/review`. If the destination is missing, ask before pushing. Never push to the remote branch `wip`. Preserve the local `wip` name.
 
-Read [references/branch-conventions.md](references/branch-conventions.md) for policy-sensitive prefixes, derived names, or force-create conflicts.
+Run a resolved, permitted target directly. Use the exit status and output when they clearly identify the result.
 
-## Recovery
+## Maintenance and recovery
 
-After a failed, interrupted, conflicting, or unclear result, inspect only the state needed to recover. Preserve completed work; do not retry blindly, roll back, or force-push. Read [references/recovery.md](references/recovery.md).
+- For an explicit alias install, uninstall, or doctor request, follow [alias maintenance](references/alias-codex.md) and use its command result.
+- After failure, interruption, or an unclear result, use [recovery](references/recovery.md). Identify which steps completed and inspect the state needed to resume. Preserve completed work and report each requested step separately.

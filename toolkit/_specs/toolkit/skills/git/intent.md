@@ -22,3 +22,5 @@
 - CLI가 명확한 성공 결과를 반환하면 같은 결과를 다시 조회해 검증하지 않는다.
 - runtime `SKILL.md`는 정상 실행에 필요한 짧은 지침만 두고, 조건부 lifecycle·recovery 세부는 reference로 라우팅한다.
 - branch convention과 recovery reference도 현재 조건에 필요한 상태·다음 행동만 안내하고, 정상 push의 연결정보 재탐색을 요구하지 않는다.
+- `wip`은 임시 로컬 작업 브랜치 이름이다. 원격에는 `wip`이라는 이름을 보내지 않고 다른 이름으로 발행한다. 이 규칙은 Git 스킬이 소유한다.
+- `git codex`는 연속 Git 단계를 한 번의 실행으로 묶기 위해 사용한다.

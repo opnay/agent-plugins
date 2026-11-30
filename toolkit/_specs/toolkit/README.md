@@ -25,27 +25,15 @@ CLI를 사용한다는 이유만으로 skill을 모으지 않고, 도구 자체�
 
 대표 요청:
 
-- task-owned related change unit만 stage하고 risk-proportional check, message 위생, 120자 미만 subject·가장 구체적인 commit type·파일 기반 메시지로 commit합니다. bundled `git-codex`는 heredoc 입력·자동 validation·성공 뒤 cleanup을 제공합니다.
+- task-owned related change unit만 stage하고 risk-proportional check를 거칩니다. `git codex` 메시지 생성과 커밋을 한 셸 실행에 연결합니다.
 - exact start point에서 branch를 생성하거나 기존 branch로 전환하고, 명시적으로 요청된 경우 `git switch -C`로 branch를 force-create합니다.
-- 사용자가 요청한 current-branch push 형식 또는 exact refspec을 바로 실행합니다.
+- 승인된 current-branch 형식 또는 exact refspec으로 push합니다. 로컬 `wip`의 커밋은 승인된 다른 이름으로 발행합니다.
 - `codex/`, `jira/prja-000` 같은 policy-sensitive prefix의 owning rule을 확인합니다.
 - commit 또는 push의 부분 실패 상태를 확인하고 완료된 단계를 보존한 채 재개합니다.
 
-### 메시지 생성
+### 커밋 실행
 
-skill의 alias·staged 범위 확인 뒤 quoted heredoc 입력을 우선합니다.
-
-```sh
-git codex message create --stdin <<'EOF'
-fix: 변경 내용을 구체적으로 설명
-
-- 변경 사항과 검증 근거
-EOF
-```
-
-성공 시 자동 validation을 마친 `MSG-…` ID 하나를 반환합니다. 일반 repository에서는 `.git/MSG-…`에 저장하며, Git이 실제 metadata 경로를 찾아 하위 디렉터리·linked worktree에서도 동작합니다. 같은 repository·worktree에서 `git codex commit <반환된-MSG-ID>`로 사용합니다. 생성 후 파일을 수정하지 않았다면 별도 validation을 반복하지 않습니다.
-
-빈 파일이 필요한 경우 `message create`를 사용하고 작성 후 `message validate <MSG-ID>`를 실행합니다. push는 사용자가 지정한 current-branch 형식 또는 exact refspec을 preflight 재탐색 없이 실행하고, 호출 오류·중단·결과 불명확에 필요한 조회만 수행합니다.
+[커밋 예시](../../toolkit/skills/git/SKILL.md#commit)와 [메시지 수명 주기](../../toolkit/skills/git/references/message-lifecycle.md)를 따릅니다. 개발 계약은 [Git 스펙](skills/git/spec.md)이 소유합니다.
 
 ## alias.codex 관리
 

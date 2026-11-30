@@ -6,7 +6,7 @@ Read this reference for manual message editing, retained message files, or an un
 
 Use `git codex message create --stdin` for complete messages. It writes a private `MSG-…` file and validates it before printing the ID. It never commits.
 
-Use the returned ID with `git codex commit <ID>`. The command validates the message, runs only `git commit -F <file>`, confirms a new `HEAD`, and deletes the same safe file.
+The skill's commit example passes the returned ID to `git codex commit <ID>` in the same shell execution. The printed ID identifies any retained draft after a failure. The commit command validates the message, runs only `git commit -F <file>`, confirms a new `HEAD`, and deletes the same safe file.
 
 ## Message files
 
