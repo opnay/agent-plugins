@@ -42,7 +42,6 @@
 - 플러그인 표면이 바뀌면 `README.md`, `plugin.md`, 관련 skill spec, `plugin.json`을 함께 점검합니다.
 - change spec을 정식 규칙으로 승격하라는 요청은 repo-level 규칙, `docs/SDD.md`, 또는 소유 spec에 반영합니다.
 - skill spec의 사용자 스펙 의도는 `intent.md`가 소유합니다. `spec.md`와 child spec에는 반복하지 않습니다.
-- 스펙 문서는 `$codex-optimize:optimize-token` 규격으로 작성합니다.
 - skill 실행 계약이 바뀌면 현재 spec 기준으로 runtime `SKILL.md`를 처음부터 재작성합니다. 경로 이동·링크 정정·의도 분리만으로 계약이 달라지지 않으면 기존 runtime을 보존하고 이동·정합성을 검증합니다.
 - clean-context subagent는 runtime skill 작성 대행자가 아닙니다. spec/runtime 정합성의 독립 read-only 검증에 사용합니다.
 
@@ -75,8 +74,7 @@
 - `agents`는 직업 역할과 실행 조정 역할을 포함합니다. 직업 plugin은 직업 공통 작업과 분야 skill을, orchestrator는 분업·실행·통합을 소유합니다. `capabilities`는 역할에 조합하는 조사·검증 기능을 소유하며 분야별 복사본을 만들지 않습니다.
 - 직업·분야·초점·숙련도와 실행 환경의 경계는 [에이전트 구성](docs/agent-composition.md)이 소유합니다. orcat 외부 역할 실행을 앱 native subagent 내역과 동일시하지 않습니다.
 - 플러그인은 하나의 일관된 번들로 독립적으로 이해 가능해야 합니다.
-- `codex-optimize`는 에이전트 문체와 기술 지시의 명확성을 개선하는 플러그인입니다.
-- `codex-optimize`의 대표 표면은 `optimize-token`, `asd-ste100`입니다.
+- `codex-optimize`는 ASD-STE100 원칙으로 기술 지시의 명확성을 개선하는 플러그인입니다. 대표 skill은 `asd-ste100`입니다.
 - `codex-creator`는 plugin·skill 제작 확장 가이드를 소유하며 대표 표면은 `plugin-creator`, `skill-creator`입니다.
 - 명시적 의도 없이 `codex-optimize`를 무관한 워크플로나 cross-plugin 유틸리티 범위로 넓히지 않습니다.
 - 여러 사용자 지향 skill이 있으면 `plugin.json`, `defaultPrompt`, `README.md`, `plugin.md`에서 각 skill의 역할과 시작점을 분명히 드러냅니다.

@@ -1,7 +1,7 @@
 {
   "name": "codex-optimize",
   "version": "0.1.1",
-  "description": "Apply token-efficient writing and improve technical instruction clarity for Codex.",
+  "description": "Write and review technical instructions using ASD-STE100 clarity principles.",
   "author": {
     "name": "opnay"
   },
@@ -10,7 +10,6 @@
     "codex",
     "writing",
     "instructions",
-    "token-efficiency",
     "asd-ste100"
   ],
   "skills": "./skills/",

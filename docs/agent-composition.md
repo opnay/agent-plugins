@@ -33,7 +33,7 @@
 | toolkit | git, apple-container |
 | app-extensions | figma-ext |
 | codex-creator | plugin-creator, skill-creator |
-| codex-optimize | optimize-token, asd-ste100 |
+| codex-optimize | asd-ste100 |
 
 Planner는 사용자 문제·제품 범위, engineer/spec은 구현 가능한 행동 계약, designer는 경험·표현을 소유합니다. 연구는 질문에 근거 있는 답을 만들고 검증은 산출물·주장의 기준 충족을 확인합니다. Orchestrator는 분업·실행·통합을, wiki manager는 구체 조건·진행·기록 연결을 소유합니다. Wiki researcher는 등록된 지식의 공백·모순·최신성 확인이며 범용 research와 동일한 skill이 아닙니다.
 
