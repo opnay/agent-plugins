@@ -59,6 +59,11 @@
       "name": "quality",
       "source": "./capabilities/quality",
       "category": "Developer Tools"
+    },
+    {
+      "name": "pipe-flow",
+      "source": "./codex/pipe-flow",
+      "category": "Developer Tools"
     }
   ]
 }

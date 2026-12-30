@@ -1,0 +1,16 @@
+{
+  "name": "pipe-flow",
+  "version": "0.1.0",
+  "description": "Plan work and track authorized workflows with the Pipe-flow CLI in the primary conversation.",
+  "author": {
+    "name": "opnay"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "planning",
+    "workflows",
+    "pipe-flow"
+  ],
+  "skills": "./skills/",
+  "displayName": "Pipe-flow"
+}

@@ -1,0 +1,28 @@
+{
+  "name": "pipe-flow",
+  "version": "0.1.0",
+  "description": "Plan work and track authorized workflows with the Pipe-flow CLI in the primary conversation.",
+  "author": {
+    "name": "opnay"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "planning",
+    "workflows",
+    "pipe-flow"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Pipe-flow",
+    "shortDescription": "Plan work with Pipe-flow and track execution.",
+    "longDescription": "Plan work and track authorized workflows with the Pipe-flow CLI in the primary conversation.",
+    "developerName": "opnay",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Plan"
+    ],
+    "defaultPrompt": [
+      "Use $pipe-flow:plan to create a workflow plan for this request. Start only authorized work and verify the result."
+    ]
+  }
+}

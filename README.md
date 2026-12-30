@@ -27,6 +27,7 @@ Claude Code는 `claude plugin marketplace add .`, `claude plugin install enginee
 | 도구 | [toolkit](toolkit/toolkit/README.md) | git, apple-container |
 | 외부 앱 확장 | [app-extensions](toolkit/app-extensions/README.md) | figma-ext |
 | Codex 제작 | [codex-creator](codex/codex-creator/README.md) | plugin-creator, skill-creator |
+| Codex 계획 | [pipe-flow](codex/pipe-flow/README.md) | plan |
 | Codex 문체 | [codex-optimize](codex/codex-optimize/README.md) | asd-ste100 |
 
 `agents`는 직업과 실행 조정을 포함한 독립 실행 역할을, `capabilities`는 역할에 조합할 조사·검증 기능을 제공합니다. 직업 plugin은 공통 작업과 분야 기준을 함께 소유합니다. 숙련도는 직업 plugin의 설치된 `assets/proficiency.md`에서 선택해 역할 지침에 적용합니다. 단순 설치가 수준을 자동 적용하거나 전문성·권한을 보장하지 않습니다. [에이전트 구성](docs/agent-composition.md)에서 조합·실행 환경·이전 호출 migration을 확인합니다.
@@ -42,7 +43,7 @@ Claude Code는 `claude plugin marketplace add .`, `claude plugin install enginee
 ├── agents/       # planner, engineer, designer, orchestrator
 ├── capabilities/ # researcher, quality
 ├── toolkit/      # toolkit, app-extensions, agent-wiki
-├── codex/        # codex-creator, codex-optimize
+├── codex/        # codex-creator, codex-optimize, pipe-flow
 └── docs/
 ```
 
