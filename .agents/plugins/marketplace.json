@@ -135,18 +135,6 @@
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       }
-    },
-    {
-      "name": "pipe-flow",
-      "source": {
-        "source": "local",
-        "path": "./codex/pipe-flow"
-      },
-      "category": "Developer Tools",
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      }
     }
   ]
 }
